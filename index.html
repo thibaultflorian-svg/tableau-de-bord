@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tableau de bord">
+<title>Tableau de bord</title>
+<style>
+  /* Conçu pour Safari iOS 12 (iPad Air 1), paysage 1024 x 768 */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #0f1115;
+    color: #e8eaed;
+    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    overflow: hidden;
+    -webkit-transition: opacity 2s;
+    transition: opacity 2s;
+  }
+  body.nuit { opacity: 0.35; }
+
+  .grille {
+    display: grid;
+    height: 100vh;
+    padding: 18px;
+    grid-gap: 14px;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: auto 1fr 1fr;
+    grid-template-areas:
+      "heure  meteo"
+      "semaine semaine"
+      "pea    foot";
+  }
+  .carte {
+    background: #181b21;
+    border-radius: 16px;
+    padding: 16px 20px;
+    overflow: hidden;
+    position: relative;
+  }
+  .titre {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #8b919c;
+    margin-bottom: 10px;
+  }
+  .maj { position: absolute; top: 16px; right: 20px; font-size: 11px; color: #5d636e; }
+  .gris { color: #8b919c; }
+  .vert { color: #4cc38a; }
+  .rouge { color: #f06a6a; }
+
+  /* Heure */
+  #zoneHeure { grid-area: heure; background: transparent; padding: 4px 6px; }
+  #heure { font-size: 112px; font-weight: 200; line-height: 1; letter-spacing: -3px; }
+  #date { font-size: 24px; color: #b5bac3; margin-top: 8px; text-transform: capitalize; }
+
+  /* Météo actuelle */
+  #zoneMeteo { grid-area: meteo; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  #meteoIcone { font-size: 76px; margin-right: 18px; }
+  #meteoTemp { font-size: 60px; font-weight: 300; line-height: 1; }
+  #meteoTexte { font-size: 18px; color: #b5bac3; margin-top: 6px; }
+  #meteoDetail { font-size: 14px; color: #8b919c; margin-top: 4px; }
+
+  /* Semaine */
+  #zoneSemaine { grid-area: semaine; }
+  #jours { display: -webkit-flex; display: flex; height: 100%; padding-bottom: 18px; }
+  .jour { -webkit-flex: 1; flex: 1; text-align: center; border-right: 1px solid #23272f; }
+  .jour:last-child { border-right: 0; }
+  .jour .nom { font-size: 15px; color: #b5bac3; text-transform: capitalize; }
+  .jour .ico { font-size: 34px; margin: 6px 0 4px; }
+  .jour .max { font-size: 20px; }
+  .jour .min { font-size: 16px; color: #8b919c; }
+  .jour .pluie { font-size: 12px; color: #6ea8fe; margin-top: 3px; }
+  .jour.auj .nom { color: #fff; font-weight: 600; }
+
+  /* PEA */
+  #zonePea { grid-area: pea; }
+  #peaValeur { font-size: 46px; font-weight: 300; margin-top: 4px; }
+  #peaVar { font-size: 20px; margin-top: 4px; }
+  #peaLignes { margin-top: 14px; font-size: 14px; color: #b5bac3; line-height: 1.6; }
+
+  /* Foot */
+  #zoneFoot { grid-area: foot; }
+  .equipe { padding: 7px 0; border-bottom: 1px solid #23272f; }
+  .equipe:last-child { border-bottom: 0; }
+  .equipe .nomEq { font-size: 15px; font-weight: 600; }
+  .equipe .ligne { font-size: 14px; color: #b5bac3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { display: inline-block; width: 20px; text-align: center; border-radius: 4px; font-size: 12px; font-weight: 700; color: #0f1115; margin-right: 6px; }
+  .bV { background: #4cc38a; } .bN { background: #c9ced6; } .bD { background: #f06a6a; }
+</style>
+</head>
+<body>
+<div class="grille">
+  <div class="carte" id="zoneHeure">
+    <div id="heure">--:--</div>
+    <div id="date"></div>
+  </div>
+
+  <div class="carte" id="zoneMeteo">
+    <div id="meteoIcone">…</div>
+    <div>
+      <div id="meteoTemp">--°</div>
+      <div id="meteoTexte">Chargement de la météo…</div>
+      <div id="meteoDetail">La Chapelle-Achard</div>
+    </div>
+  </div>
+
+  <div class="carte" id="zoneSemaine">
+    <div class="titre">Météo de la semaine</div>
+    <div id="jours"></div>
+  </div>
+
+  <div class="carte" id="zonePea">
+    <div class="titre">PEA</div>
+    <div class="maj" id="peaMaj"></div>
+    <div id="peaValeur">--</div>
+    <div id="peaVar"></div>
+    <div id="peaLignes" class="gris">Chargement…</div>
+  </div>
+
+  <div class="carte" id="zoneFoot">
+    <div class="titre">Football</div>
+    <div class="maj" id="footMaj"></div>
+    <div id="equipes"></div>
+  </div>
+</div>
+
+<script>
+/* ===================== RÉGLAGES ===================== */
+var REGLAGES = {
+  // Lien CSV du Google Sheet publié (Fichier > Partager > Publier sur le Web > .csv)
+  peaCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSwpqYuJxA8pdMyGtg9LgDpPDR4ujPD4hqspfQs1S02R8QBQZ7lsPrukSowXN5HK_TZxzhZBjB6bV_m/pub?output=csv",
+  // Identifiant du Google Sheet (secours si le CSV est bloqué)
+  peaSheetId: "1a8NAK7Nm9ZK4wtK_Ypsbc832x6BF8_4d08Ep9LPXALI",
+  latitude: 46.5894,
+  longitude: -1.6472,
+  ville: "La Chapelle-Achard",
+  nuitDebut: 22,   // heure de passage en mode nuit
+  nuitFin: 7,      // heure de retour en mode jour
+  equipes: [
+    { nom: "OM",          espn: "fra.1", id: "176" },
+    { nom: "Arsenal",     espn: "eng.1", id: "359" },
+    { nom: "Real Madrid", espn: "esp.1", id: "86"  }
+  ]
+};
+/* ==================================================== */
+
+var JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+var JOURS_COURTS = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+var MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+
+function $(id) { return document.getElementById(id); }
+function deux(n) { return (n < 10 ? "0" : "") + n; }
+function hhmm(d) { return deux(d.getHours()) + ":" + deux(d.getMinutes()); }
+function echap(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function euros(n) { return n.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " €"; }
+
+function getJSON(url) {
+  return fetch(url, { cache: "no-store" }).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  });
+}
+
+/* ---------- Heure, date, mode nuit ---------- */
+function majHeure() {
+  var d = new Date();
+  $("heure").textContent = hhmm(d);
+  $("date").textContent = JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()] + " " + d.getFullYear();
+  var h = d.getHours();
+  var nuit = REGLAGES.nuitDebut > REGLAGES.nuitFin
+    ? (h >= REGLAGES.nuitDebut || h < REGLAGES.nuitFin)
+    : (h >= REGLAGES.nuitDebut && h < REGLAGES.nuitFin);
+  document.body.className = nuit ? "nuit" : "";
+}
+
+/* ---------- Météo (Open-Meteo, sans clé) ---------- */
+var CODES_METEO = {
+  0: ["☀️", "Ciel dégagé"], 1: ["🌤️", "Plutôt dégagé"], 2: ["⛅", "Partiellement nuageux"], 3: ["☁️", "Couvert"],
+  45: ["🌫️", "Brouillard"], 48: ["🌫️", "Brouillard givrant"],
+  51: ["🌦️", "Bruine légère"], 53: ["🌦️", "Bruine"], 55: ["🌧️", "Bruine forte"],
+  56: ["🌧️", "Bruine verglaçante"], 57: ["🌧️", "Bruine verglaçante"],
+  61: ["🌦️", "Pluie faible"], 63: ["🌧️", "Pluie"], 65: ["🌧️", "Forte pluie"],
+  66: ["🌧️", "Pluie verglaçante"], 67: ["🌧️", "Pluie verglaçante"],
+  71: ["🌨️", "Neige faible"], 73: ["🌨️", "Neige"], 75: ["❄️", "Forte neige"], 77: ["🌨️", "Grains de neige"],
+  80: ["🌦️", "Averses"], 81: ["🌧️", "Averses"], 82: ["⛈️", "Fortes averses"],
+  85: ["🌨️", "Averses de neige"], 86: ["❄️", "Averses de neige"],
+  95: ["⛈️", "Orage"], 96: ["⛈️", "Orage et grêle"], 99: ["⛈️", "Orage et grêle"]
+};
+function codeMeteo(c) { return CODES_METEO[c] || ["❔", "—"]; }
+
+function majMeteo() {
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + REGLAGES.latitude + "&longitude=" + REGLAGES.longitude +
+    "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+    "&timezone=Europe%2FParis&forecast_days=7";
+  getJSON(url).then(function (m) {
+    var c = m.current, cm = codeMeteo(c.weather_code);
+    $("meteoIcone").textContent = cm[0];
+    $("meteoTemp").textContent = Math.round(c.temperature_2m) + "°";
+    $("meteoTexte").textContent = cm[1];
+    $("meteoDetail").textContent = REGLAGES.ville + " · ressenti " + Math.round(c.apparent_temperature) + "° · vent " + Math.round(c.wind_speed_10m) + " km/h";
+
+    var d = m.daily, html = "";
+    for (var i = 0; i < d.time.length; i++) {
+      var p = d.time[i].split("-");
+      var jour = new Date(+p[0], +p[1] - 1, +p[2]);
+      var nom = i === 0 ? "Auj." : JOURS_COURTS[jour.getDay()] + " " + jour.getDate();
+      var pluie = d.precipitation_probability_max[i];
+      html += '<div class="jour' + (i === 0 ? " auj" : "") + '">' +
+        '<div class="nom">' + nom + '</div>' +
+        '<div class="ico">' + codeMeteo(d.weather_code[i])[0] + '</div>' +
+        '<div class="max">' + Math.round(d.temperature_2m_max[i]) + '°</div>' +
+        '<div class="min">' + Math.round(d.temperature_2m_min[i]) + '°</div>' +
+        '<div class="pluie">' + (pluie != null && pluie >= 20 ? "💧 " + pluie + " %" : "&nbsp;") + '</div>' +
+        '</div>';
+    }
+    $("jours").innerHTML = html;
+  }).catch(function () {
+    $("meteoTexte").textContent = "Météo indisponible";
+  });
+}
+
+/* ---------- PEA (Google Sheet publié en CSV) ---------- */
+function lireCSV(texte) {
+  var lignes = [], ligne = [], champ = "", guillemets = false;
+  for (var i = 0; i < texte.length; i++) {
+    var ch = texte.charAt(i);
+    if (guillemets) {
+      if (ch === '"') { if (texte.charAt(i + 1) === '"') { champ += '"'; i++; } else guillemets = false; }
+      else champ += ch;
+    } else if (ch === '"') guillemets = true;
+    else if (ch === ",") { ligne.push(champ); champ = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && texte.charAt(i + 1) === "\n") i++;
+      ligne.push(champ); lignes.push(ligne); ligne = []; champ = "";
+    } else champ += ch;
+  }
+  if (champ !== "" || ligne.length) { ligne.push(champ); lignes.push(ligne); }
+  return lignes;
+}
+function nombre(s) {
+  if (s == null) return NaN;
+  s = String(s).replace(/\s| |€|%/g, "").replace(",", ".");
+  return s === "" ? NaN : parseFloat(s);
+}
+
+function majPea() {
+  if (!REGLAGES.peaCsv) {
+    $("peaValeur").textContent = "À configurer";
+    $("peaLignes").textContent = "Ajoute le lien CSV du Google Sheet publié dans les réglages.";
+    return;
+  }
+  // 1er essai : CSV publié. 2e essai (si le navigateur le bloque) : lecture JSONP via Google, sans CORS.
+  fetch(REGLAGES.peaCsv + (REGLAGES.peaCsv.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(function (texte) { afficherPea(lireCSV(texte)); })
+    .catch(function (e1) {
+      lirePeaJsonp().then(afficherPea).catch(function (e2) {
+        $("peaValeur").textContent = "--";
+        $("peaVar").textContent = "";
+        $("peaLignes").innerHTML = 'PEA indisponible pour le moment<br><span style="font-size:11px;color:#5d636e">CSV : ' +
+          echap(e1 && e1.message ? e1.message : e1) + " · JSONP : " + echap(e2 && e2.message ? e2.message : e2) + "</span>";
+      });
+    });
+}
+
+function lirePeaJsonp() {
+  return new Promise(function (ok, ko) {
+    var nomCb = "peaCb" + Date.now(), script = document.createElement("script"), fini = false;
+    function nettoyer() { fini = true; try { delete window[nomCb]; } catch (e) { window[nomCb] = undefined; } if (script.parentNode) script.parentNode.removeChild(script); }
+    window[nomCb] = function (rep) {
+      nettoyer();
+      if (!rep || rep.status === "error" || !rep.table) { ko(new Error("accès refusé")); return; }
+      var t = [[]], cols = rep.table.cols, rows = rep.table.rows;
+      for (var i = 0; i < cols.length; i++) t[0].push(cols[i].label || "");
+      for (var r = 0; r < rows.length; r++) {
+        var l = [];
+        for (var c = 0; c < cols.length; c++) { var cel = rows[r].c[c]; l.push(cel && cel.v != null ? cel.v : ""); }
+        t.push(l);
+      }
+      ok(t);
+    };
+    script.onerror = function () { if (!fini) { nettoyer(); ko(new Error("script bloqué")); } };
+    setTimeout(function () { if (!fini) { nettoyer(); ko(new Error("délai dépassé")); } }, 15000);
+    script.src = "https://docs.google.com/spreadsheets/d/" + REGLAGES.peaSheetId + "/gviz/tq?headers=1&tqx=responseHandler:" + nomCb + "&t=" + Date.now();
+    document.body.appendChild(script);
+  });
+}
+
+function afficherPea(t) {
+  var entete = t[0], col = {};
+  for (var k = 0; k < entete.length; k++) col[String(entete[k]).trim()] = k;
+  var total = 0, totalVeille = 0, totalPV = 0, aPV = false, html = "";
+  for (var i = 1; i < t.length; i++) {
+    var l = t[i];
+    if (!l[col["Nom"]]) continue;
+    var valeur = nombre(l[col["Valeur"]]);
+    var varJour = nombre(l[col["Variation jour %"]]);
+    var cours = nombre(l[col["Cours"]]);
+    var qte = nombre(l[col["Quantite"]]);
+    var pv = nombre(l[col["Plus-value"]]);
+    if (isNaN(valeur)) continue;
+    total += valeur;
+    totalVeille += isNaN(varJour) ? valeur : valeur / (1 + varJour / 100);
+    if (!isNaN(pv)) { totalPV += pv; aPV = true; }
+    html += echap(l[col["Nom"]]) + '<br><span class="gris">' + qte + " × " + cours.toFixed(3).replace(".", ",") + " €</span>" +
+      (isNaN(varJour) ? "" : ' · <span class="' + (varJour >= 0 ? "vert" : "rouge") + '">' + (varJour >= 0 ? "+" : "") + varJour.toFixed(2).replace(".", ",") + " %</span>") + "<br>";
+  }
+  var diff = total - totalVeille, pct = totalVeille ? diff / totalVeille * 100 : 0;
+  $("peaValeur").textContent = euros(total);
+  $("peaVar").innerHTML = '<span class="' + (diff >= 0 ? "vert" : "rouge") + '">' + (diff >= 0 ? "▲ +" : "▼ ") +
+    euros(diff) + " (" + (pct >= 0 ? "+" : "") + pct.toFixed(2).replace(".", ",") + " %)</span> <span class=\"gris\">aujourd'hui</span>";
+  if (aPV) html += '<span class="gris">Plus-value totale : </span><span class="' + (totalPV >= 0 ? "vert" : "rouge") + '">' + (totalPV >= 0 ? "+" : "") + euros(totalPV) + "</span>";
+  $("peaLignes").innerHTML = html;
+  $("peaMaj").textContent = "maj " + hhmm(new Date());
+}
+
+/* ---------- Football (données ESPN) ---------- */
+function infosMatch(ev, idEquipe) {
+  var comp = ev.competitions[0], nous = null, eux = null;
+  for (var i = 0; i < comp.competitors.length; i++) {
+    if (comp.competitors[i].id === idEquipe || comp.competitors[i].team.id === idEquipe) nous = comp.competitors[i];
+    else eux = comp.competitors[i];
+  }
+  if (!nous || !eux) return null;
+  function score(c) { return c.score == null ? null : (typeof c.score === "object" ? c.score.displayValue : c.score); }
+  return {
+    date: new Date(ev.date),
+    etat: comp.status && comp.status.type ? comp.status.type.state : "",
+    adversaire: eux.team.shortDisplayName || eux.team.displayName,
+    domicile: nous.homeAway === "home",
+    nous: score(nous), eux: score(eux),
+    competition: ev.league && ev.league.abbreviation ? ev.league.abbreviation : ""
+  };
+}
+function dateCourte(d) {
+  var auj = new Date(); auj.setHours(0, 0, 0, 0);
+  var j = new Date(d); j.setHours(0, 0, 0, 0);
+  var ecart = Math.round((j - auj) / 86400000);
+  var jour = ecart === 0 ? "aujourd'hui" : ecart === 1 ? "demain" : JOURS_COURTS[d.getDay()] + " " + d.getDate() + "/" + deux(d.getMonth() + 1);
+  return jour + " " + hhmm(d);
+}
+
+function majEquipe(eq, index) {
+  var base = "https://site.api.espn.com/apis/site/v2/sports/soccer/" + eq.espn + "/teams/" + eq.id + "/schedule";
+  return Promise.all([
+    getJSON(base).catch(function () { return { events: [] }; }),
+    getJSON(base + "?fixture=true").catch(function () { return { events: [] }; })
+  ]).then(function (res) {
+    if (!(res[0].events || []).length && !(res[1].events || []).length) {
+      $("eq" + index).innerHTML = '<div class="nomEq">' + echap(eq.nom) + '</div><div class="ligne gris">Résultats indisponibles pour le moment</div>';
+      return;
+    }
+    var tous = (res[0].events || []).concat(res[1].events || []), maintenant = new Date(), dernier = null, prochain = null;
+    for (var i = 0; i < tous.length; i++) {
+      var m = infosMatch(tous[i], eq.id);
+      if (!m) continue;
+      if (m.etat === "post" && m.nous != null && m.date <= maintenant && (!dernier || m.date > dernier.date)) dernier = m;
+      if (m.etat === "in") { dernier = m; m.enDirect = true; }
+      if (m.etat === "pre" && m.date > maintenant && (!prochain || m.date < prochain.date)) prochain = m;
+    }
+    var html = '<div class="nomEq">' + echap(eq.nom) + "</div>";
+    if (dernier) {
+      var a = +dernier.nous, b = +dernier.eux, cls = a > b ? "bV" : a === b ? "bN" : "bD", lettre = a > b ? "V" : a === b ? "N" : "D";
+      html += '<div class="ligne">' + (dernier.enDirect ? '<span class="rouge">● EN DIRECT</span> ' : '<span class="badge ' + cls + '">' + lettre + "</span>") +
+        dernier.nous + "–" + dernier.eux + " " + (dernier.domicile ? "vs " : "à ") + echap(dernier.adversaire) +
+        ' <span class="gris">· ' + JOURS_COURTS[dernier.date.getDay()] + " " + dernier.date.getDate() + "/" + deux(dernier.date.getMonth() + 1) + "</span></div>";
+    }
+    html += '<div class="ligne gris">' + (prochain
+      ? "Prochain : " + (prochain.domicile ? "vs " : "à ") + echap(prochain.adversaire) + " · " + dateCourte(prochain.date)
+      : "Prochain match : pas encore annoncé") + "</div>";
+    $("eq" + index).innerHTML = html;
+  });
+}
+
+function majFoot() {
+  var conteneur = "";
+  for (var i = 0; i < REGLAGES.equipes.length; i++) conteneur += '<div class="equipe" id="eq' + i + '"><div class="nomEq">' + echap(REGLAGES.equipes[i].nom) + '</div><div class="ligne gris">Chargement…</div></div>';
+  if (!$("eq0")) $("equipes").innerHTML = conteneur;
+  var taches = [];
+  for (var j = 0; j < REGLAGES.equipes.length; j++) taches.push(majEquipe(REGLAGES.equipes[j], j));
+  Promise.all(taches).then(function () { $("footMaj").textContent = "maj " + hhmm(new Date()); });
+}
+
+/* ---------- Démarrage et rafraîchissements ---------- */
+majHeure(); majMeteo(); majPea(); majFoot();
+setInterval(majHeure, 10 * 1000);
+setInterval(majMeteo, 30 * 60 * 1000);
+setInterval(majPea, 10 * 60 * 1000);
+setInterval(majFoot, 15 * 60 * 1000);
+// Rechargement complet toutes les 6 h pour garder le vieux Safari en forme
+setTimeout(function () { location.reload(); }, 6 * 60 * 60 * 1000);
+</script>
+</body>
+</html>
