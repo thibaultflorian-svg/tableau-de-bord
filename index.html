@@ -96,9 +96,11 @@
   .bV { background: #4cc38a; } .bN { background: #c9ced6; } .bD { background: #f06a6a; }
 
   /* Rendez-vous */
-  #zoneRdv { grid-area: rdv; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
-  #rdvListe { overflow: hidden; -webkit-flex: 1; flex: 1; min-height: 0; }
-  #course { display: none; border-top: 1px solid #23272f; padding-top: 10px; margin-top: 6px; }
+  /* Positionnement absolu : plus fiable que flex dans une grille sur les vieux Safari */
+  #zoneRdv { grid-area: rdv; }
+  #rdvListe { position: absolute; top: 40px; left: 16px; right: 16px; bottom: 16px; overflow: hidden; }
+  #zoneRdv.avecCourse #rdvListe { bottom: 104px; }
+  #course { display: none; position: absolute; left: 16px; right: 16px; bottom: 14px; border-top: 1px solid #23272f; padding-top: 10px; background: #181b21; }
   #course .ligne1 { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline; -webkit-justify-content: space-between; justify-content: space-between; }
   #courseKm { font-size: 26px; font-weight: 300; }
   #courseKm small { font-size: 15px; color: #8b919c; }
@@ -116,19 +118,21 @@
   .rdv .lieu { font-size: 12px; color: #8b919c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Todo */
-  #zoneTodo { grid-area: todo; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+  #zoneTodo { grid-area: todo; }
   #todoForm { display: -webkit-flex; display: flex; margin-bottom: 10px; }
   #todoTexte, #codeTexte {
     -webkit-flex: 1; flex: 1; min-width: 0; font-size: 16px; padding: 9px 12px; border-radius: 10px;
     border: 1px solid #2c313a; background: #0f1115; color: #e8eaed; -webkit-appearance: none; -webkit-user-select: text;
   }
   .btn { margin-left: 8px; font-size: 20px; width: 44px; border-radius: 10px; border: 0; background: #2b5fd9; color: #fff; -webkit-appearance: none; }
-  #todoListe { -webkit-flex: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #todoListe { position: absolute; top: 40px; left: 16px; right: 16px; bottom: 36px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #todoForm + #todoListe { top: 98px; }
+  #todoForm[style*="none"] + #todoListe { top: 40px; }
   .todo { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 9px 2px; border-bottom: 1px solid #23272f; font-size: 16px; }
   .todo .case { width: 24px; height: 24px; border-radius: 12px; border: 2px solid #5d636e; margin-right: 12px; -webkit-flex-shrink: 0; flex-shrink: 0; text-align: center; line-height: 20px; font-size: 14px; color: #0f1115; }
   .todo.fait { color: #5d636e; text-decoration: line-through; }
   .todo.fait .case { background: #4cc38a; border-color: #4cc38a; }
-  #todoPied { font-size: 13px; color: #6ea8fe; padding-top: 8px; text-align: right; }
+  #todoPied { position: absolute; left: 16px; right: 16px; bottom: 12px; font-size: 13px; color: #6ea8fe; text-align: right; }
 </style>
 </head>
 <body>
@@ -532,6 +536,7 @@ function afficherCourse(c) {
   var obj = REGLAGES.objectifCourseKm, maintenant = new Date();
   var pct = obj ? Math.min(100, c.km / obj * 100) : 0;
   $("course").style.display = "block";
+  $("zoneRdv").className = "carte avecCourse";
   $("courseMois").textContent = MOIS[maintenant.getMonth()];
   $("courseKm").innerHTML = km1(c.km) + " <small>/ " + obj + " km</small>";
   $("courseBarre").style.width = pct + "%";
