@@ -96,8 +96,16 @@
   .bV { background: #4cc38a; } .bN { background: #c9ced6; } .bD { background: #f06a6a; }
 
   /* Rendez-vous */
-  #zoneRdv { grid-area: rdv; }
-  #rdvListe { overflow: hidden; }
+  #zoneRdv { grid-area: rdv; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+  #rdvListe { overflow: hidden; -webkit-flex: 1; flex: 1; min-height: 0; }
+  #course { display: none; border-top: 1px solid #23272f; padding-top: 10px; margin-top: 6px; }
+  #course .ligne1 { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline; -webkit-justify-content: space-between; justify-content: space-between; }
+  #courseKm { font-size: 26px; font-weight: 300; }
+  #courseKm small { font-size: 15px; color: #8b919c; }
+  .barre { height: 8px; border-radius: 4px; background: #23272f; margin: 7px 0 6px; overflow: hidden; }
+  #courseBarre { height: 100%; width: 0; border-radius: 4px; background: #f0883e; -webkit-transition: width 1s; transition: width 1s; }
+  #courseBarre.ok { background: #4cc38a; }
+  #courseInfo { font-size: 12px; color: #8b919c; }
   .rdvJour { font-size: 12px; color: #8b919c; text-transform: uppercase; letter-spacing: 1px; margin: 10px 0 4px; }
   .rdvJour:first-child { margin-top: 0; }
   .rdv { display: -webkit-flex; display: flex; padding: 5px 0 5px 10px; border-left: 3px solid #6ea8fe; margin-bottom: 6px; }
@@ -148,6 +156,11 @@
     <div class="titre">Prochains rendez-vous</div>
     <div class="maj" id="rdvMaj"></div>
     <div id="rdvListe" class="gris">Chargement…</div>
+    <div id="course">
+      <div class="ligne1"><div class="titre" style="margin:0">🏃 Course · <span id="courseMois"></span></div><div id="courseKm"></div></div>
+      <div class="barre"><div id="courseBarre"></div></div>
+      <div id="courseInfo"></div>
+    </div>
   </div>
 
   <div class="carte" id="zoneTodo">
@@ -187,6 +200,7 @@ var REGLAGES = {
   latitude: 46.5894,
   longitude: -1.6472,
   ville: "La Chapelle-Achard",
+  objectifCourseKm: 30,   // objectif mensuel de course à pied
   nuitDebut: 22,   // heure de passage en mode nuit
   nuitFin: 7,      // heure de retour en mode jour
   equipes: [
@@ -199,6 +213,7 @@ var REGLAGES = {
 
 var JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 var JOURS_COURTS = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+var MOIS_COURTS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 var MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 
 function $(id) { return document.getElementById(id); }
@@ -493,6 +508,7 @@ function libelleJour(d) {
 function majAgenda() {
   if (!lireCode() && REGLAGES.scriptUrl) { afficherDemandeCode("Saisis le code d'accès une seule fois sur cet iPad."); return; }
   appelScript({ action: "agenda" }).then(function (rep) {
+    afficherCourse(rep.course);
     if (!rep.rdv.length) { $("rdvListe").textContent = "Rien de prévu dans les 2 semaines à venir 🎉"; return; }
     var html = "", jourPrec = "";
     for (var i = 0; i < rep.rdv.length; i++) {
@@ -504,8 +520,29 @@ function majAgenda() {
     }
     $("rdvListe").innerHTML = html;
     $("rdvListe").className = "";
+    afficherCourse(rep.course);
     $("rdvMaj").textContent = "maj " + hhmm(new Date());
   }).catch(function (e) { gererErreur(e, "rdvListe"); });
+}
+
+/* Course à pied */
+function km1(n) { return (Math.round(n * 10) / 10).toFixed(1).replace(".", ","); }
+function afficherCourse(c) {
+  if (!c) return;
+  var obj = REGLAGES.objectifCourseKm, maintenant = new Date();
+  var pct = obj ? Math.min(100, c.km / obj * 100) : 0;
+  $("course").style.display = "block";
+  $("courseMois").textContent = MOIS[maintenant.getMonth()];
+  $("courseKm").innerHTML = km1(c.km) + " <small>/ " + obj + " km</small>";
+  $("courseBarre").style.width = pct + "%";
+  $("courseBarre").className = c.km >= obj ? "ok" : "";
+  var finMois = new Date(maintenant.getFullYear(), maintenant.getMonth() + 1, 0).getDate();
+  var joursRestants = finMois - maintenant.getDate() + 1, reste = obj - c.km;
+  var info = c.seances + (c.seances > 1 ? " séances" : " séance");
+  info += reste > 0 ? " · encore " + km1(reste) + " km en " + joursRestants + " j" : " · objectif atteint 🎉";
+  if (c.moisPrecedent != null) info += " · " + MOIS_COURTS[(maintenant.getMonth() + 11) % 12] + " : " + km1(c.moisPrecedent) + " km";
+  if (!c.maj) info = "En attente du raccourci iPhone";
+  $("courseInfo").textContent = info;
 }
 
 /* Todo liste */
