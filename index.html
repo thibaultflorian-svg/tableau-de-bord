@@ -26,72 +26,101 @@
   .grille {
     display: grid;
     height: 100vh;
-    padding: 18px;
-    grid-gap: 14px;
-    grid-template-columns: 1.15fr 1fr;
-    grid-template-rows: auto 1fr 1fr;
+    padding: 16px;
+    grid-gap: 12px;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto 128px 1fr 1fr;
     grid-template-areas:
-      "heure  meteo"
-      "semaine semaine"
-      "pea    foot";
+      "heure heure meteo"
+      "semaine semaine semaine"
+      "rdv todo pea"
+      "rdv todo foot";
   }
   .carte {
     background: #181b21;
     border-radius: 16px;
-    padding: 16px 20px;
+    padding: 14px 16px;
     overflow: hidden;
     position: relative;
   }
   .titre {
-    font-size: 13px;
+    font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 1.5px;
     color: #8b919c;
     margin-bottom: 10px;
   }
-  .maj { position: absolute; top: 16px; right: 20px; font-size: 11px; color: #5d636e; }
+  .maj { position: absolute; top: 14px; right: 16px; font-size: 11px; color: #5d636e; }
   .gris { color: #8b919c; }
   .vert { color: #4cc38a; }
   .rouge { color: #f06a6a; }
 
   /* Heure */
-  #zoneHeure { grid-area: heure; background: transparent; padding: 4px 6px; }
-  #heure { font-size: 112px; font-weight: 200; line-height: 1; letter-spacing: -3px; }
-  #date { font-size: 24px; color: #b5bac3; margin-top: 8px; text-transform: capitalize; }
+  #zoneHeure { grid-area: heure; background: transparent; padding: 2px 6px; }
+  #heure { font-size: 92px; font-weight: 200; line-height: 1; letter-spacing: -3px; }
+  #date { font-size: 21px; color: #b5bac3; margin-top: 8px; text-transform: capitalize; }
 
   /* Météo actuelle */
   #zoneMeteo { grid-area: meteo; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
-  #meteoIcone { font-size: 76px; margin-right: 18px; }
-  #meteoTemp { font-size: 60px; font-weight: 300; line-height: 1; }
-  #meteoTexte { font-size: 18px; color: #b5bac3; margin-top: 6px; }
-  #meteoDetail { font-size: 14px; color: #8b919c; margin-top: 4px; }
+  #meteoIcone { font-size: 56px; margin-right: 14px; }
+  #meteoTemp { font-size: 46px; font-weight: 300; line-height: 1; }
+  #meteoTexte { font-size: 16px; color: #b5bac3; margin-top: 6px; }
+  #meteoDetail { font-size: 12px; color: #8b919c; margin-top: 4px; }
 
   /* Semaine */
-  #zoneSemaine { grid-area: semaine; }
-  #jours { display: -webkit-flex; display: flex; height: 100%; padding-bottom: 18px; }
+  #zoneSemaine { grid-area: semaine; padding-top: 10px; padding-bottom: 8px; }
+  #zoneSemaine .titre { margin-bottom: 4px; }
+  #jours { display: -webkit-flex; display: flex; }
   .jour { -webkit-flex: 1; flex: 1; text-align: center; border-right: 1px solid #23272f; }
   .jour:last-child { border-right: 0; }
-  .jour .nom { font-size: 15px; color: #b5bac3; text-transform: capitalize; }
-  .jour .ico { font-size: 34px; margin: 6px 0 4px; }
-  .jour .max { font-size: 20px; }
-  .jour .min { font-size: 16px; color: #8b919c; }
-  .jour .pluie { font-size: 12px; color: #6ea8fe; margin-top: 3px; }
+  .jour .nom { font-size: 14px; color: #b5bac3; text-transform: capitalize; }
+  .jour .ico { font-size: 26px; margin: 2px 0; }
+  .jour .max { font-size: 16px; display: inline; }
+  .jour .min { font-size: 14px; color: #8b919c; display: inline; margin-left: 4px; }
+  .jour .pluie { font-size: 12px; color: #6ea8fe; margin-top: 1px; }
   .jour.auj .nom { color: #fff; font-weight: 600; }
 
   /* PEA */
   #zonePea { grid-area: pea; }
-  #peaValeur { font-size: 46px; font-weight: 300; margin-top: 4px; }
-  #peaVar { font-size: 20px; margin-top: 4px; }
-  #peaLignes { margin-top: 14px; font-size: 14px; color: #b5bac3; line-height: 1.6; }
+  #peaValeur { font-size: 34px; font-weight: 300; }
+  #peaVar { font-size: 15px; margin-top: 2px; }
+  #peaLignes { margin-top: 8px; font-size: 12px; color: #b5bac3; line-height: 1.5; }
 
   /* Foot */
   #zoneFoot { grid-area: foot; }
-  .equipe { padding: 7px 0; border-bottom: 1px solid #23272f; }
+  .equipe { padding: 4px 0; border-bottom: 1px solid #23272f; }
   .equipe:last-child { border-bottom: 0; }
-  .equipe .nomEq { font-size: 15px; font-weight: 600; }
-  .equipe .ligne { font-size: 14px; color: #b5bac3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .equipe .nomEq { font-size: 13px; font-weight: 600; }
+  .equipe .ligne { font-size: 12px; color: #b5bac3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .badge { display: inline-block; width: 20px; text-align: center; border-radius: 4px; font-size: 12px; font-weight: 700; color: #0f1115; margin-right: 6px; }
   .bV { background: #4cc38a; } .bN { background: #c9ced6; } .bD { background: #f06a6a; }
+
+  /* Rendez-vous */
+  #zoneRdv { grid-area: rdv; }
+  #rdvListe { overflow: hidden; }
+  .rdvJour { font-size: 12px; color: #8b919c; text-transform: uppercase; letter-spacing: 1px; margin: 10px 0 4px; }
+  .rdvJour:first-child { margin-top: 0; }
+  .rdv { display: -webkit-flex; display: flex; padding: 5px 0 5px 10px; border-left: 3px solid #6ea8fe; margin-bottom: 6px; }
+  .rdv.famille { border-left-color: #4cc38a; }
+  .rdv.ferie { border-left-color: #e8b84a; }
+  .rdv .h { width: 64px; font-size: 14px; color: #b5bac3; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .rdv .t { font-size: 15px; line-height: 1.25; overflow: hidden; }
+  .rdv .lieu { font-size: 12px; color: #8b919c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Todo */
+  #zoneTodo { grid-area: todo; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+  #todoForm { display: -webkit-flex; display: flex; margin-bottom: 10px; }
+  #todoTexte, #codeTexte {
+    -webkit-flex: 1; flex: 1; min-width: 0; font-size: 16px; padding: 9px 12px; border-radius: 10px;
+    border: 1px solid #2c313a; background: #0f1115; color: #e8eaed; -webkit-appearance: none; -webkit-user-select: text;
+  }
+  .btn { margin-left: 8px; font-size: 20px; width: 44px; border-radius: 10px; border: 0; background: #2b5fd9; color: #fff; -webkit-appearance: none; }
+  #todoListe { -webkit-flex: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .todo { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 9px 2px; border-bottom: 1px solid #23272f; font-size: 16px; }
+  .todo .case { width: 24px; height: 24px; border-radius: 12px; border: 2px solid #5d636e; margin-right: 12px; -webkit-flex-shrink: 0; flex-shrink: 0; text-align: center; line-height: 20px; font-size: 14px; color: #0f1115; }
+  .todo.fait { color: #5d636e; text-decoration: line-through; }
+  .todo.fait .case { background: #4cc38a; border-color: #4cc38a; }
+  #todoPied { font-size: 13px; color: #6ea8fe; padding-top: 8px; text-align: right; }
 </style>
 </head>
 <body>
@@ -113,6 +142,22 @@
   <div class="carte" id="zoneSemaine">
     <div class="titre">Météo de la semaine</div>
     <div id="jours"></div>
+  </div>
+
+  <div class="carte" id="zoneRdv">
+    <div class="titre">Prochains rendez-vous</div>
+    <div class="maj" id="rdvMaj"></div>
+    <div id="rdvListe" class="gris">Chargement…</div>
+  </div>
+
+  <div class="carte" id="zoneTodo">
+    <div class="titre">À faire</div>
+    <div id="todoForm" style="display:none">
+      <input id="todoTexte" type="text" placeholder="Nouvelle tâche…" maxlength="120" autocomplete="off">
+      <button class="btn" id="todoAjout">+</button>
+    </div>
+    <div id="todoListe" class="gris">Chargement…</div>
+    <div id="todoPied"></div>
   </div>
 
   <div class="carte" id="zonePea">
@@ -137,6 +182,8 @@ var REGLAGES = {
   peaCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSwpqYuJxA8pdMyGtg9LgDpPDR4ujPD4hqspfQs1S02R8QBQZ7lsPrukSowXN5HK_TZxzhZBjB6bV_m/pub?output=csv",
   // Identifiant du Google Sheet (secours si le CSV est bloqué)
   peaSheetId: "1a8NAK7Nm9ZK4wtK_Ypsbc832x6BF8_4d08Ep9LPXALI",
+  // Adresse de l'Apps Script déployé (se termine par /exec)
+  scriptUrl: "https://script.google.com/macros/s/AKfycbyV1jLKy1JkMHiFh08LFUN82zPGMAvWbDf4xqVuV9X06bF9muSMRmOIKIaI3O_UOHJrzA/exec",
   latitude: 46.5894,
   longitude: -1.6472,
   ville: "La Chapelle-Achard",
@@ -388,12 +435,129 @@ function majFoot() {
   Promise.all(taches).then(function () { $("footMaj").textContent = "maj " + hhmm(new Date()); });
 }
 
+/* ---------- Apps Script : agenda + todo (JSONP) ---------- */
+function lireCode() { try { return localStorage.getItem("codeTdb") || ""; } catch (e) { return ""; } }
+function ecrireCode(c) { try { localStorage.setItem("codeTdb", c); } catch (e) {} }
+var compteurCb = 0;
+
+function appelScript(params) {
+  return new Promise(function (ok, ko) {
+    if (!REGLAGES.scriptUrl) { ko(new Error("non configuré")); return; }
+    var nom = "tdbCb" + Date.now() + "_" + (compteurCb++), script = document.createElement("script"), fini = false;
+    function nettoyer() { fini = true; try { delete window[nom]; } catch (e) { window[nom] = undefined; } if (script.parentNode) script.parentNode.removeChild(script); }
+    window[nom] = function (rep) {
+      nettoyer();
+      if (rep && rep.ok) ok(rep); else ko(new Error(rep && rep.erreur ? rep.erreur : "réponse invalide"));
+    };
+    script.onerror = function () { if (!fini) { nettoyer(); ko(new Error("script bloqué")); } };
+    setTimeout(function () { if (!fini) { nettoyer(); ko(new Error("délai dépassé")); } }, 20000);
+    var q = "code=" + encodeURIComponent(lireCode()) + "&callback=" + nom + "&t=" + Date.now();
+    for (var k in params) if (params.hasOwnProperty(k)) q += "&" + k + "=" + encodeURIComponent(params[k]);
+    script.src = REGLAGES.scriptUrl + "?" + q;
+    document.body.appendChild(script);
+  });
+}
+
+function afficherDemandeCode(message) {
+  $("todoForm").style.display = "none";
+  $("todoPied").innerHTML = "";
+  $("todoListe").innerHTML = '<div class="gris" style="margin-bottom:10px">' + echap(message) + '</div>' +
+    '<div style="display:-webkit-flex;display:flex"><input id="codeTexte" type="password" placeholder="Code d\'accès" autocomplete="off">' +
+    '<button class="btn" id="codeOk">OK</button></div>';
+  $("codeOk").onclick = function () {
+    var c = $("codeTexte").value.trim();
+    if (!c) return;
+    ecrireCode(c);
+    $("todoListe").innerHTML = "Vérification…";
+    majTodos(); majAgenda();
+  };
+  $("rdvListe").textContent = "En attente du code d'accès";
+}
+
+function gererErreur(e, zone) {
+  var msg = e && e.message ? e.message : String(e);
+  if (msg === "code invalide") { afficherDemandeCode(lireCode() ? "Code incorrect, réessaie." : "Saisis le code d'accès une seule fois sur cet iPad."); return; }
+  if (msg === "non configuré") { $(zone).textContent = "Adresse de l'Apps Script à ajouter dans les réglages"; return; }
+  $(zone).innerHTML = 'Indisponible pour le moment<br><span style="font-size:11px;color:#5d636e">' + echap(msg) + "</span>";
+}
+
+/* Rendez-vous */
+function libelleJour(d) {
+  var auj = new Date(); auj.setHours(0, 0, 0, 0);
+  var j = new Date(d); j.setHours(0, 0, 0, 0);
+  var ecart = Math.round((j - auj) / 86400000);
+  if (ecart <= 0) return "Aujourd'hui";
+  if (ecart === 1) return "Demain";
+  return JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()];
+}
+function majAgenda() {
+  if (!lireCode() && REGLAGES.scriptUrl) { afficherDemandeCode("Saisis le code d'accès une seule fois sur cet iPad."); return; }
+  appelScript({ action: "agenda" }).then(function (rep) {
+    if (!rep.rdv.length) { $("rdvListe").textContent = "Rien de prévu dans les 2 semaines à venir 🎉"; return; }
+    var html = "", jourPrec = "";
+    for (var i = 0; i < rep.rdv.length; i++) {
+      var r = rep.rdv[i], d = new Date(r.debut), j = libelleJour(d);
+      if (r.journee && d < new Date()) j = "Aujourd'hui";
+      if (j !== jourPrec) { html += '<div class="rdvJour">' + j + "</div>"; jourPrec = j; }
+      html += '<div class="rdv ' + r.agenda + '"><div class="h">' + (r.journee ? "Journée" : hhmm(d)) + '</div><div style="min-width:0"><div class="t">' +
+        echap(r.titre || "(sans titre)") + "</div>" + (r.lieu ? '<div class="lieu">📍 ' + echap(r.lieu) + "</div>" : "") + "</div></div>";
+    }
+    $("rdvListe").innerHTML = html;
+    $("rdvListe").className = "";
+    $("rdvMaj").textContent = "maj " + hhmm(new Date());
+  }).catch(function (e) { gererErreur(e, "rdvListe"); });
+}
+
+/* Todo liste */
+var todos = [];
+function afficherTodos() {
+  $("todoForm").style.display = "";
+  var html = "", faites = 0;
+  for (var i = 0; i < todos.length; i++) {
+    var t = todos[i];
+    if (t.fait) faites++;
+    html += '<div class="todo' + (t.fait ? " fait" : "") + '" data-i="' + i + '"><div class="case">' + (t.fait ? "✓" : "") + "</div><div>" + echap(t.texte) + "</div></div>";
+  }
+  $("todoListe").className = "";
+  $("todoListe").innerHTML = html || '<div class="gris" style="padding-top:6px">Rien à faire 😌</div>';
+  $("todoPied").innerHTML = faites ? '<span id="todoVider">Effacer les tâches terminées (' + faites + ")</span>" : "";
+  if (faites) $("todoVider").onclick = function () {
+    todos = todos.filter(function (t) { return !t.fait; }); afficherTodos();
+    appelScript({ action: "nettoyer" }).then(function (rep) { todos = rep.todos; afficherTodos(); }).catch(function (e) { gererErreur(e, "todoListe"); });
+  };
+}
+function majTodos() {
+  if (!lireCode() && REGLAGES.scriptUrl) { afficherDemandeCode("Saisis le code d'accès une seule fois sur cet iPad."); return; }
+  if (document.activeElement && document.activeElement.id === "todoTexte") return; // ne pas déranger pendant la saisie
+  appelScript({ action: "todos" }).then(function (rep) { todos = rep.todos; afficherTodos(); }).catch(function (e) { gererErreur(e, "todoListe"); });
+}
+function ajouterTodo() {
+  var champ = $("todoTexte"), texte = champ.value.trim();
+  if (!texte) return;
+  champ.value = ""; champ.blur();
+  todos.unshift({ id: "", texte: texte, fait: false }); afficherTodos();
+  appelScript({ action: "ajouter", texte: texte }).then(function (rep) { todos = rep.todos; afficherTodos(); }).catch(function (e) { gererErreur(e, "todoListe"); });
+}
+$("todoAjout").onclick = ajouterTodo;
+$("todoTexte").onkeydown = function (e) { if (e.keyCode === 13) ajouterTodo(); };
+$("todoListe").onclick = function (e) {
+  var el = e.target;
+  while (el && el !== this && !(el.className && String(el.className).indexOf("todo") === 0)) el = el.parentNode;
+  if (!el || el === this) return;
+  var t = todos[+el.getAttribute("data-i")];
+  if (!t || !t.id) return;
+  t.fait = !t.fait; afficherTodos();
+  appelScript({ action: "cocher", id: t.id, fait: t.fait ? "1" : "0" }).then(function (rep) { todos = rep.todos; afficherTodos(); }).catch(function (e) { gererErreur(e, "todoListe"); });
+};
+
 /* ---------- Démarrage et rafraîchissements ---------- */
-majHeure(); majMeteo(); majPea(); majFoot();
+majHeure(); majMeteo(); majPea(); majFoot(); majAgenda(); majTodos();
 setInterval(majHeure, 10 * 1000);
 setInterval(majMeteo, 30 * 60 * 1000);
 setInterval(majPea, 10 * 60 * 1000);
 setInterval(majFoot, 15 * 60 * 1000);
+setInterval(majAgenda, 10 * 60 * 1000);
+setInterval(majTodos, 2 * 60 * 1000);
 // Rechargement complet toutes les 6 h pour garder le vieux Safari en forme
 setTimeout(function () { location.reload(); }, 6 * 60 * 60 * 1000);
 </script>
